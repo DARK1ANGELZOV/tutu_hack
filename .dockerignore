@@ -1,0 +1,18 @@
+# Сборочный контекст держим маленьким — иначе node_modules улетают демону
+node_modules
+**/node_modules
+frontend/dist
+backend/static
+**/__pycache__
+**/*.pyc
+.pytest_cache
+**/.pytest_cache
+docs/screenshots
+*.png
+.git
+.gitignore
+*.md
+!backend/requirements.txt
+
+# Дека нужна внутри образа: судья открывает её по адресу /pitch
+!pitch/

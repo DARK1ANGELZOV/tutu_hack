@@ -1,0 +1,74 @@
+# ДВОЙНИК — запуск одной командой.
+#
+#   docker compose up --build      → http://localhost:8000
+#
+# Перед показом на чужом Wi-Fi:
+#
+#   1) docker compose run --rm dvoynik python scripts/warmup_demo.py
+#   2) docker compose run --rm dvoynik python scripts/seed_ugc_demo.py
+#   3) docker compose --profile demo up          ← работает без интернета
+#
+# Прогрев складывает ответы Туту в ./backend/.mcp_cache, том пробрасывает
+# их в контейнер, а профиль demo включает OFFLINE=1. После этого сеть не
+# нужна вообще: измерено — сетевых запросов ноль, поиск 2.6 с.
+services:
+  dvoynik:
+    build: .
+    image: dvoynik:latest
+    container_name: dvoynik
+    ports:
+      - "8000:8000"
+    volumes:
+      # Кеш живёт снаружи образа намеренно: класть 6 МБ ответов Туту
+      # внутрь слоя — значит пересобирать образ ради обновления данных
+      # и раздавать чужой контент вместе с кодом.
+      - ./backend/.mcp_cache:/app/.mcp_cache
+      # База влогов и загруженные ролики — единственные данные продукта,
+      # которые не восстановить пересборкой образа. Переживают рестарт
+      # и пересборку контейнера так же, как кеш MCP.
+      - ./backend/data:/app/data
+    environment:
+      # Туту MCP работает без авторизации — переопределять обычно нечего.
+      TUTU_MCP_URL: "https://mcp.tutu.ru/mcp"
+      # Сколько отелей разбираем за поиск (каждый — до 200 отзывов).
+      ANALYSE_TOP_N: "8"
+      # Повторы на 503 от апстрима: наблюдалось на живом сервере.
+      MCP_RETRIES: "2"
+      # Локальная модель разбора запроса. Веса лежат в образе, сеть не нужна.
+      LOCAL_MODEL_ENABLED: "1"
+      FASTEMBED_CACHE_PATH: "/app/.models"
+      # LLM-сегментация включается сама, если пробросить ключ:
+      #   ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY}"
+      # Без ключа работает на метаданных Туту и правилах — режим по умолчанию.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=8).status == 200 else 1)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 15s
+      retries: 3
+    restart: unless-stopped
+
+  # Тот же образ, но без сети вообще. Не «поменьше запросов», а
+  # `network_mode: none` — если что-то втихую ходит наружу, оно упадёт
+  # здесь, на репетиции, а не на сцене.
+  dvoynik-demo:
+    profiles: ["demo"]
+    build: .
+    image: dvoynik:latest
+    container_name: dvoynik-demo
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/.mcp_cache:/app/.mcp_cache:ro
+      # Влоги работают полностью локально (ffmpeg + SQLite), сети не
+      # требуют вовсе — поэтому том здесь, в отличие от кеша MCP выше,
+      # НЕ read-only: загрузка ролика вживую на сцене должна работать и
+      # в офлайн-режиме. Прогреть демо-контент заранее:
+      # `docker compose run --rm dvoynik python scripts/seed_ugc_demo.py`
+      - ./backend/data:/app/data
+    environment:
+      OFFLINE: "1"
+      ANALYSE_TOP_N: "8"
+      LOCAL_MODEL_ENABLED: "1"
+      FASTEMBED_CACHE_PATH: "/app/.models"
+    restart: unless-stopped

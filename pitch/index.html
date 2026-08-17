@@ -1,0 +1,1070 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ДВОЙНИК — защита проекта · ИИ-хакатон Туту 2026</title>
+
+<style>
+/* ───────────────────────────────────────────────────────────────
+   ДВОЙНИК · дека защиты
+
+   Визуальный язык взят из предмета: продукт про число, которое можно
+   проверить сложением, и про доверительные интервалы. Поэтому здесь
+   реестр утверждений — каждый слайд это claim слева и доказательство
+   справа, — табличные цифры, настоящие усы погрешности вместо
+   декоративных графиков, и сквозная нумерация как аудиторский след.
+
+   Палитра: фиолетовый Туту как единственный акцент, нейтрали уведены
+   в холодный сине-фиолетовый (чистый серый читался бы как «не
+   выбирали»), плюс три семантических цвета для доказано / мало данных
+   / отозвано.
+   ─────────────────────────────────────────────────────────────── */
+
+:root {
+  --ink:        #16141f;
+  --ink-2:      #4b4658;
+  --ink-3:      #7d778e;
+  --ground:     #fbfaff;
+  --surface:    #ffffff;
+  --rule:       #e4e1ee;
+  --rule-soft:  #efedf6;
+
+  --accent:     #5b3fd9;
+  --accent-dim: #efecfd;
+  --accent-ink: #4429c4;
+
+  --proven:     #1f7a4d;
+  --proven-bg:  #e8f6ee;
+  --weak:       #a8700c;
+  --weak-bg:    #fdf3e0;
+  --dead:       #b03030;
+  --dead-bg:    #fceceb;
+
+  --display: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+  --body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+
+  --measure: 62ch;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink:        #eeecf6;
+    --ink-2:      #b3aec4;
+    --ink-3:      #837d96;
+    --ground:     #100e18;
+    --surface:    #191627;
+    --rule:       #2e2942;
+    --rule-soft:  #241f36;
+
+    --accent:     #a48bff;
+    --accent-dim: #241d44;
+    --accent-ink: #c0adff;
+
+    --proven:     #5fce97;
+    --proven-bg:  #14301f;
+    --weak:       #e0ad55;
+    --weak-bg:    #322512;
+    --dead:       #f08a80;
+    --dead-bg:    #351a19;
+  }
+}
+
+:root[data-theme="dark"] {
+  --ink:        #eeecf6;
+  --ink-2:      #b3aec4;
+  --ink-3:      #837d96;
+  --ground:     #100e18;
+  --surface:    #191627;
+  --rule:       #2e2942;
+  --rule-soft:  #241f36;
+
+  --accent:     #a48bff;
+  --accent-dim: #241d44;
+  --accent-ink: #c0adff;
+
+  --proven:     #5fce97;
+  --proven-bg:  #14301f;
+  --weak:       #e0ad55;
+  --weak-bg:    #322512;
+  --dead:       #f08a80;
+  --dead-bg:    #351a19;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── каркас слайда ─────────────────────────────────────────────── */
+
+.deck { display: flex; flex-direction: column; }
+
+.slide {
+  min-height: 100vh;
+  padding: clamp(28px, 5vw, 72px) clamp(20px, 6vw, 96px);
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(20px, 3vw, 34px);
+  scroll-margin-top: 0;
+}
+
+.slide-head {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 12px;
+}
+
+.slide-no {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  flex: 0 0 auto;
+}
+
+.slide-kicker {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-3);
+  font-weight: 700;
+}
+
+.slide-time {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-3);
+  flex: 0 0 auto;
+}
+
+h1, h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  margin: 0;
+}
+
+h1 { font-size: clamp(38px, 6.4vw, 82px); line-height: 1.04; }
+h2 { font-size: clamp(27px, 3.6vw, 46px); line-height: 1.12; }
+
+h1 em, h2 em { font-style: italic; color: var(--accent); }
+
+p { margin: 0; max-width: var(--measure); }
+.lede { font-size: clamp(16.5px, 1.5vw, 20px); color: var(--ink-2); }
+
+.spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(22px, 3.5vw, 56px);
+  align-items: start;
+}
+.spread.wide-right { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
+
+.stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+/* ── карточка доказательства ───────────────────────────────────── */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.card-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  color: var(--ink-3);
+}
+
+.big {
+  font-family: var(--mono);
+  font-size: clamp(38px, 5.5vw, 64px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.big.accent { color: var(--accent); }
+.big.proven { color: var(--proven); }
+.big.dead   { color: var(--dead); }
+
+.note { font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
+.micro { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+
+/* ── усы погрешности: настоящий доверительный интервал ─────────── */
+
+.ci-rows { display: flex; flex-direction: column; gap: 2px; }
+
+.ci-row {
+  display: grid;
+  grid-template-columns: minmax(112px, 148px) minmax(0, 1fr) 62px;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.ci-row:last-child { border-bottom: 0; }
+
+.ci-name { font-size: 13.5px; font-weight: 600; }
+.ci-name small { display: block; font-weight: 400; font-size: 11.5px; color: var(--ink-3); }
+
+.ci-track {
+  position: relative;
+  height: 22px;
+  min-width: 0;
+}
+/* Нулевая линия — граница между «предсказывает» и «нет».
+   Позиция считается по той же шкале, что и сами интервалы, и задаётся
+   переменной из скрипта. Стояла у правого края (то есть на 0.2, а не на
+   нуле), из-за чего интервалы, накрывающие ноль, выглядели как не
+   накрывающие — график врал ровно там, где доказывает честность. */
+.ci-track::before {
+  content: "";
+  position: absolute;
+  left: var(--zero, 81.8%);
+  top: -1px; bottom: -1px;
+  border-left: 1px dashed var(--ink-3);
+  opacity: 0.6;
+}
+.ci-zero-cap {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink-3);
+  text-align: right;
+  padding-right: 62px;
+  margin-top: 2px;
+}
+.ci-bar {
+  position: absolute;
+  top: 50%;
+  height: 3px;
+  transform: translateY(-50%);
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.42;
+}
+.ci-bar::before, .ci-bar::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  width: 1.5px;
+  height: 13px;
+  background: currentColor;
+}
+.ci-bar::before { left: 0; }
+.ci-bar::after  { right: 0; }
+.ci-dot {
+  position: absolute;
+  top: 50%;
+  width: 11px; height: 11px;
+  margin-left: -5.5px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: currentColor;
+}
+.ci-val {
+  font-family: var(--mono);
+  font-size: 13.5px;
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.is-proven { color: var(--proven); }
+.is-weak   { color: var(--weak); }
+.is-dead   { color: var(--dead); }
+
+.tag {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 3px;
+}
+.tag.proven { background: var(--proven-bg); color: var(--proven); }
+.tag.weak   { background: var(--weak-bg);   color: var(--weak); }
+.tag.dead   { background: var(--dead-bg);   color: var(--dead); }
+
+/* ── чек арифметики ────────────────────────────────────────────── */
+
+.ledger {
+  font-family: var(--mono);
+  font-size: clamp(13px, 1.35vw, 15.5px);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  overflow-x: auto;
+}
+.ledger-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px;
+  gap: 14px;
+  padding: 9px 18px;
+  border-bottom: 1px solid var(--rule-soft);
+  white-space: nowrap;
+}
+.ledger-row:last-child { border-bottom: 0; }
+.ledger-row span:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.ledger-row.sum {
+  background: var(--accent-dim);
+  color: var(--accent-ink);
+  font-weight: 700;
+  border-bottom: 0;
+}
+.ledger-row.check {
+  color: var(--proven);
+  font-weight: 700;
+  background: var(--proven-bg);
+}
+
+/* ── прочее ────────────────────────────────────────────────────── */
+
+.beats { display: flex; flex-direction: column; gap: 10px; }
+.beat {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 16px;
+  align-items: baseline;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.beat:last-child { border-bottom: 0; }
+.beat-when {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 700;
+}
+.beat-what { font-size: 14.5px; }
+.beat-what b { font-weight: 700; }
+
+.strike { text-decoration: line-through; text-decoration-thickness: 2px; opacity: 0.55; }
+
+.pull {
+  font-family: var(--display);
+  font-size: clamp(20px, 2.5vw, 30px);
+  line-height: 1.3;
+  font-style: italic;
+  color: var(--ink);
+  border-left: 3px solid var(--accent);
+  padding-left: clamp(16px, 2vw, 26px);
+  max-width: 34ch;
+}
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 12px; }
+.kpi {
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 14px 16px;
+  background: var(--surface);
+}
+.kpi-v {
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.kpi-l { font-size: 12px; color: var(--ink-3); margin-top: 3px; line-height: 1.4; }
+
+ul.plain { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+ul.plain li {
+  font-size: 14.5px;
+  color: var(--ink-2);
+  padding-left: 20px;
+  position: relative;
+  max-width: var(--measure);
+}
+ul.plain li::before {
+  content: "";
+  position: absolute;
+  left: 4px; top: 9px;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+ul.plain li b { color: var(--ink); font-weight: 700; }
+
+code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  background: var(--accent-dim);
+  color: var(--accent-ink);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+.say {
+  border-top: 1px solid var(--rule);
+  padding-top: 14px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  max-width: 78ch;
+}
+.say b {
+  color: var(--accent);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 5px;
+}
+
+/* прогресс чтения — тонкая полоса, а не украшение */
+.rail {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: transparent;
+  z-index: 10;
+}
+.rail i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  transition: width 0.12s linear;
+}
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+@media (max-width: 860px) {
+  .spread, .spread.wide-right { grid-template-columns: minmax(0, 1fr); }
+  .slide { min-height: auto; padding-top: 44px; padding-bottom: 44px; }
+  .ci-row { grid-template-columns: minmax(88px, 1fr) minmax(0, 1.2fr) 54px; gap: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="rail"><i id="rail"></i></div>
+
+<main class="deck">
+
+  <!-- 1 ─────────────────────────────────────────────────────────── -->
+  <section class="slide">
+    <div class="slide-head">
+      <span class="slide-no">01</span>
+      <span class="slide-kicker">Открытие · первые 30 секунд</span>
+      <span class="slide-time">0:00</span>
+    </div>
+
+    <h1>Рейтинг 8.9 не скажет,<br><em>будет ли вам тихо.</em></h1>
+
+    <div class="spread">
+      <p class="lede">
+        Рейтинг — среднее по всему сразу: по чистоте, завтраку, шуму, персоналу.
+        Усреднение стирает именно то, из-за чего вы не выспитесь.
+        <br><br>
+        ДВОЙНИК читает весь корпус отзывов, определяет по каждому,
+        <b>кем был его автор</b>, и пересчитывает оценку под вашу поездку.
+      </p>
+      <div class="card">
+        <span class="card-label">Отель Venera, Казань · 1352 отзыва</span>
+        <div style="display:flex;align-items:baseline;gap:18px;flex-wrap:wrap">
+          <div>
+            <div class="big">8.91</div>
+            <div class="micro">на витрине — для всех</div>
+          </div>
+          <div style="font-size:26px;color:var(--ink-3)">→</div>
+          <div>
+            <div class="big accent">8.76</div>
+            <div class="micro">для пары, которой важна тишина</div>
+          </div>
+        </div>
+        <p class="note">
+          «Шумно ночью. Напротив отеля клуб и играла громкая музыка до 3 часов»
+          <span class="micro">— Abramov, пара, отдых, 24.08.2025</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="say">
+      <b>Говорим</b>
+      Одно число описывает отель для командировочного, для пары на выходные и для
+      семьи с двухлетним ребёнком одинаково. Для семьи «расположение 9.6 — в центре,
+      у пешеходной улицы» означает не плюс, а шум под окнами по утрам. Тот же факт,
+      противоположный знак.
+    </div>
+  </section>
+
+  <!-- 2 ─────────────────────────────────────────────────────────── -->
+  <section class="slide">
+    <div class="slide-head">
+      <span class="slide-no">02</span>
+      <span class="slide-kicker">Почему это может сделать только Туту</span>
+      <span class="slide-time">0:40</span>
+    </div>
+
+    <h2>В каждом отзыве Туту лежит то,<br><em>чего нет ни у кого.</em></h2>
+
+    <div class="spread wide-right">
+      <div class="stack">
+        <p class="lede">
+          MCP Туту отдаёт у отзыва поля <code>trip.kind</code> и <code>trip.lineup</code> —
+          зачем человек ездил и с кем. Это и есть ключ к «двойникам».
+        </p>
+        <ul class="plain">
+          <li>Booking контекст поездки автора наружу <b>не отдаёт</b></li>
+          <li>Скрапинг <code>trip.lineup</code> не даёт <b>в принципе</b> — это не текст на странице</li>
+          <li>Уберите слово «Туту» — продукт <b>перестаёт существовать</b>, а не меняет поставщика</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <span class="card-label">Что берём из MCP и что без этого невозможно</span>
+        <div class="ledger">
+          <div class="ledger-row"><span>trip.kind / trip.lineup</span><span>двойники</span></div>
+          <div class="ledger-row"><span>texts[].sentiment</span><span>полярность</span></div>
+          <div class="ledger-row"><span>review_summary.aspects</span><span>приор</span></div>
+          <div class="ledger-row"><span>пагинация отзывов</span><span>200 вместо 10</span></div>
+          <div class="ledger-row"><span>create_checkout_link</span><span>покупка</span></div>
+        </div>
+        <p class="note">
+          Полярность мы <b>не угадываем</b>: Туту сам помечает фрагмент как плюс или
+          минус. Поэтому сентимент-модель не нужна — и ошибаться ей негде.
+        </p>
+      </div>
+    </div>
+
+    <div class="say">
+      <b>Говорим</b>
+      Это не «AI-фича поверх любого API». Механизм работает только на данных Туту,
+      и конкурент не повторит его за неделю — ему неоткуда взять, кем был автор отзыва.
+    </div>
+  </section>
+
+  <!-- 3 ─────────────────────────────────────────────────────────── -->
+  <section class="slide">
+    <div class="slide-head">
+      <span class="slide-no">03</span>
+      <span class="slide-kicker">Механизм · почему среднее не работает</span>
+      <span class="slide-time">1:20</span>
+    </div>
+
+    <h2>Среднее арифметическое <em>математически не способно</em><br>выразить персонализацию.</h2>
+
+    <div class="spread">
+      <div class="stack">
+        <div class="card">
+          <span class="card-label">Замер: АМАКС Сафар-отель, по аспектам</span>
+          <div class="ledger">
+            <div class="ledger-row"><span>Тишина — пара / командировка</span><span>6.12 / 8.10</span></div>
+            <div class="ledger-row"><span>Расположение — пара / командировка</span><span>10.0 / 7.41</span></div>
+            <div class="ledger-row sum"><span>а взвешенное среднее…</span><span>7.84 / 7.77</span></div>
+          </div>
+          <p class="note">
+            Аспекты расходятся сильно, но <b>в разные стороны</b> — и в среднем гасят
+            друг друга. «Персональный рейтинг» на среднем персонален только на словах.
+          </p>
+        </div>
+      </div>
+
+      <div class="stack">
+        <p class="lede">
+          Люди не бронируют по среднему. Один провал топит отель, каким бы хорошим
+          ни было остальное: семья не возьмёт номер с шумом 6.1 ради расположения 10.
+        </p>
+        <div class="card">
+          <span class="card-label">Решение · слабое звено</span>
+          <p class="note" style="font-size:15px">
+            Из среднего вычитается провал <b>худшего из важных вам</b> аспектов —
+            сравнительно с типичным отелем, а не абсолютно.
+          </p>
+          <div style="display:flex;gap:22px;flex-wrap:wrap">
+            <div><div class="big dead">0.31</div><div class="micro">разброс на среднем</div></div>
+            <div><div class="big proven">0.93</div><div class="micro">со слабым звеном</div></div>
+          </div>
+          <p class="micro">Отключение слоя в ablation убирает 32% разброса.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 ─────────────────────────────────────────────────────────── -->
+  <section class="slide">
+    <div class="slide-head">
+      <span class="slide-no">04</span>
+      <span class="slide-kicker">Демонстрация · главный момент</span>
+      <span class="slide-time">2:00</span>
+    </div>
+
+    <h2>Один клик — и выдача <em>пересобирается за 266 мс.</em></h2>
+
+    <div class="spread wide-right">
+      <div class="stack">
+        <p class="lede">
+          Показываем вживую: та же Казань, те же даты, меняется только
+          «с кем едете».
+        </p>
+        <div class="beats">
+          <div class="beat"><span class="beat-when">жмём</span>
+            <span class="beat-what">«Вдвоём» → <b>«С детьми»</b></span></div>
+          <div class="beat"><span class="beat-when">266 мс</span>
+            <span class="beat-what">порядок меняется на <b>6 позициях из 8</b>, строки едут анимацией</span></div>
+          <div class="beat"><span class="beat-when">0</span>
+            <span class="beat-what">повторных запросов к Туту — корпус уже в сессии</span></div>
+          <div class="beat"><span class="beat-when">затем</span>
+            <span class="beat-what">открываем карточку: <b>цитаты гостей того же типа</b>, с именем и датой</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="card-label">Что важно назвать вслух</span>
+        <ul class="plain">
+          <li>Это <b>не фильтр</b>: меняется сама оценка, а не порядок готовых чисел</li>
+          <li>Разброс между типами путешественников виден <b>прямо в карточке</b> — одна строка, пять сегментов</li>
+          <li>Каждый вывод <b>подтверждён цитатой</b>, которую можно прочитать целиком</li>
+          <li>Ни одно слово в цитате не переписано моделью</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 ─────────────────────────────────────────────────────────── -->
+  <section class="slide">
+    <div class="slide-head">
+      <span class="slide-no">05</span>
+      <span class="slide-kicker">WOW · то, что судья запомнит</span>
+      <span class="slide-time">2:50</span>
+    </div>
+
+    <h2>Мы показываем не объяснение оценки.<br><em>Мы показываем саму арифметику.</em></h2>
+
+    <div class="spread">
+      <div class="stack">
+        <p class="lede">
+          Кнопка «Откуда взялась оценка» раскрывает слагаемые — те самые,
+          что участвовали в расчёте. Не пересказ моделью, а чек.
+        </p>
+        <div class="ledger">
+          <div class="ledger-row"><span>Взвешенное среднее по аспектам</span><span>9.26</span></div>
+          <div class="ledger-row"><span>Поправка на слабое звено</span><span>+0.86</span></div>
+          <div class="ledger-row"><span>Поправка на оценки двойников</span><span>+0.02</span></div>
+          <div class="ledger-row sum"><span>Сумма → после сжатия верха шкалы</span><span>9.81</span></div>
+          <div class="ledger-row check"><span>✓ сходится с показанным числом</span><span>да</span></div>
+        </div>
+        <p class="micro">
+          Сходимость проверяет сервер и тест. Если бы не сошлось — мы бы это ПОКАЗАЛИ.
+        </p>
+      </div>
+
+      <div class="stack">
+        <p class="pull">
+          Мы просим доверять числу, которое расходится с витриной. Значит обязаны
+          показать, как оно получилось.
+        </p>
+        <div class="card">
+          <span class="card-label">И тот же разбор — агенту</span>
+          <p class="note">
+            MCP-инструмент <code>explain_score</code> отдаёт эти же слагаемые.
+            Источник один, поэтому человек и агент видят <b>одно и то же</b>
+            объяснение одного числа.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5.5 ────────────────────────────────────────────────────────── -->
+  <section class="slide">
+    <div class="slide-head">
+      <span class="slide-no">06</span>
+      <span class="slide-kicker">Механизм работает на всю поездку</span>
+      <span class="slide-time">3:20</span>
+    </div>
+
+    <h2>Поездка стоит ровно столько,<br><em>сколько стоит её худшее звено.</em></h2>
+
+    <div class="spread">
+      <div class="stack">
+        <p class="lede">
+          Та же мысль, что в оценке отеля, на уровень выше: дорога туда, отель,
+          дорога обратно. Прекрасный отель не спасёт рейс, прилетающий не вовремя.
+        </p>
+        <div class="card">
+          <span class="card-label">Москва → Сочи, 20–23 сентября · один и тот же маршрут</span>
+          <div class="ledger">
+            <div class="ledger-row"><span>Пара</span><span>8.24</span></div>
+            <div class="ledger-row"><span>&nbsp;&nbsp;слабое звено</span><span>дорога</span></div>
+            <div class="ledger-row"><span>Семья с детьми</span><span>8.15</span></div>
+            <div class="ledger-row sum"><span>&nbsp;&nbsp;слабое звено</span><span>отель</span></div>
+          </div>
+          <p class="note">
+            Меняется не число — <b>меняется причина</b>. Паре мешает рейс,
+            семье с детьми — отель. Это и есть персонализация, доведённая
+            до всей поездки.
+          </p>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <span class="card-label">Чего мы здесь НЕ делаем</span>
+          <p class="note">
+            Оценка отеля и оценка рейса получены по-разному: отель — по отзывам
+            гостей того же типа поездки, рейс — по объективным параметрам, потому
+            что текстов отзывов о перевозчиках Туту не отдаёт.
+          </p>
+          <p class="note">
+            Сложить их в одно среднее значило бы делать вид, что это однородные
+            величины. Мы этого не делаем — и <b>подписываем каждое звено тем,
+            чем оно измерено</b>. Слабое звено такого смешения не требует.
+          </p>
+        </div>
+        <p class="micro">
+          Инвариант проверен тестом: оценка поездки всегда лежит между худшим
+          звеном и средним. Первая версия отсчитывала штраф от порога и на
+          ровной поездке 9.11 / 9.22 / 9.23 выдавала 8.5 — хуже каждого своего
+          элемента. Найдено на живых данных.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 ─────────────────────────────────────────────────────────── -->
+  <section class="slide">
+    <div class="slide-head">
+      <span class="slide-no">07</span>
+      <span class="slide-kicker">Доказательство · строгая проверка</span>
+      <span class="slide-time">3:30</span>
+    </div>
+
+    <h2>Работает ли это? <em>Мы проверили — и не всё выжило.</em></h2>
+
+    <p class="lede">
+      Вопрос: предсказывает ли наша оценка аспекта <b>будущие жалобы</b> на него?
+      Временной holdout — учимся на прошлом, проверяем на будущем.
+      Кластерный бутстрэп по отелям, 5000 итераций. Поправка Бенджамини-Хохберга на 10 тестов.
+    </p>
+
+    <div class="card">
+      <span class="card-label">Корреляция с долей будущих жалоб · 95% доверительный интервал · левее пунктира = предсказывает</span>
+      <div class="ci-rows" id="ci"></div>
+    </div>
+
+    <div class="spread">
+      <p class="note">
+        <b>Расположение: ρ = −0.64</b> при доверительном интервале [−0.82, −0.38].
+        Публичный рейтинг Туту на той же задаче даёт −0.09 — <b>в семь раз слабее</b>.
+      </p>
+      <p class="note">
+        Из девяти аспектов проверку выдержали <b>четыре</b>. Остальным честно не хватило
+        данных, и мы говорим сколько нужно: тишине — 86 отелей вместо 34.
+      </p>
+    </div>
+  </section>
+
+  <!-- 7 ─────────────────────────────────────────────────────────── -->
+  <section class="slide">
+    <div class="slide-head">
+      <span class="slide-no">08</span>
+      <span class="slide-kicker">Честность · слайд, который мы могли не показывать</span>
+      <span class="slide-time">4:10</span>
+    </div>
+
+    <h2>Главный аргумент продукта <em>мы отозвали сами.</em></h2>
+
+    <div class="spread">
+      <div class="stack">
+        <div class="card">
+          <span class="card-label">Было на первом экране</span>
+          <div class="big strike">−0.40</div>
+          <p class="note strike">Тишина предсказывает жалобы, p = 0.018</p>
+          <p class="note">
+            Первая проверка делила корпус <b>случайно</b> — отзыв 2026 года «предсказывал»
+            отзыв 2023-го. Утечка из будущего.
+          </p>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <span class="card-label">Стало после строгой проверки</span>
+          <div class="big"><span class="is-dead">[−0.59, +0.05]</span></div>
+          <p class="note">
+            Доверительный интервал <b>накрыл ноль</b>. Утверждение снято с первого экрана,
+            из README и из кода. Тишина осталась в продукте как наблюдение — но не как
+            доказательство.
+          </p>
+          <p class="micro">docs/15 · «Как мы опровергли собственный главный вывод»</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="say">
+      <b>Говорим</b>
+      Мы могли оставить −0.40 на слайде: цифра красивее и никто бы не проверил.
+      Но продукт про то, что числам можно верить. Соврав здесь, мы бы отменили сами себя.
+    </div>
+  </section>
+
+  <!-- 8 ─────────────────────────────────────────────────────────── -->
+  <section class="slide">
+    <div class="slide-head">
+      <span class="slide-no">09</span>
+      <span class="slide-kicker">Мы тоже MCP-сервер</span>
+      <span class="slide-time">4:50</span>
+    </div>
+
+    <h2>Джарвел подключает один URL <em>и спрашивает не «какие есть отели».</em></h2>
+
+    <div class="spread wide-right">
+      <div class="stack">
+        <p class="lede">
+          Мы не только потребляем MCP Туту — мы отдаём инструменты наружу.
+          Агент спрашивает: <b>подойдёт ли этот отель именно этому человеку.</b>
+        </p>
+        <ul class="plain">
+          <li><code>explain_score</code> — <b>арифметика</b>, а не пересказ. Модель не сочиняет объяснение, поэтому оно не разойдётся с числом</li>
+          <li><code>detail: "brief"</code> — ответ <b>короче в 4.8 раза</b>. Полный разбор десяти отелей съедает контекст агента целиком</li>
+          <li><b>Настоящий стриминг</b>: <code>notifications/progress</code> по каждому отелю. Молчащий сокет клиенты рвут по таймауту</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="card-label">Замер на живом сервере</span>
+        <div class="kpis">
+          <div class="kpi"><div class="kpi-v">5</div><div class="kpi-l">инструментов, read-only</div></div>
+          <div class="kpi"><div class="kpi-v">4.8×</div><div class="kpi-l">экономия контекста</div></div>
+          <div class="kpi"><div class="kpi-v">6</div><div class="kpi-l">уведомлений о ходе</div></div>
+          <div class="kpi"><div class="kpi-v">0</div><div class="kpi-l">авторизации, как у Туту</div></div>
+        </div>
+        <p class="note">Границы те же, что у Туту: без броней, оплаты и персональных данных.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 ─────────────────────────────────────────────────────────── -->
+  <section class="slide">
+    <div class="slide-head">
+      <span class="slide-no">10</span>
+      <span class="slide-kicker">Это работает · не «должно работать»</span>
+      <span class="slide-time">5:30</span>
+    </div>
+
+    <h2>Мы искали, чем себя сломать — <em>и нашли шесть штук.</em></h2>
+
+    <div class="spread">
+      <div class="stack">
+        <div class="beats">
+          <div class="beat"><span class="beat-when">4 600 ₽</span>
+            <span class="beat-what">итог поездки был <b>занижен</b>: билет у Туту стоит за одного, номер — за весь срок. Проверено запросами</span></div>
+          <div class="beat"><span class="beat-when">9.61→9.46</span>
+            <span class="beat-what">контейнер считал <b>другие числа</b>: pymorphy3 не попал в requirements, морфология молча отключалась</span></div>
+          <div class="beat"><span class="beat-when">14%</span>
+            <span class="beat-what">оценок упирались ровно в <b>10.00</b> — вершина списка вырождалась в ничью</span></div>
+          <div class="beat"><span class="beat-when">−0.40</span>
+            <span class="beat-what">отозванное утверждение <b>оставалось в README</b>, хотя код его уже не содержал</span></div>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="kpis">
+          <div class="kpi"><div class="kpi-v">181</div><div class="kpi-l">тест, из них 35 на живых отзывах и 47 на влогах и Штурмане</div></div>
+          <div class="kpi"><div class="kpi-v">23/23</div><div class="kpi-l">сквозная проверка в трёх средах</div></div>
+          <div class="kpi"><div class="kpi-v">0</div><div class="kpi-l">сетевых запросов в режиме показа</div></div>
+          <div class="kpi"><div class="kpi-v">266 мс</div><div class="kpi-l">пересчёт под новый контекст</div></div>
+        </div>
+        <p class="note">
+          Демо идёт из контейнера <b>без интернета</b>: ответы Туту и фотографии прогреты
+          заранее. Если Wi-Fi в зале ляжет, вы этого не заметите.
+        </p>
+      </div>
+    </div>
+
+    <div class="say">
+      <b>Говорим</b>
+      Пять из шести дефектов не ловились тестами и не были видны глазами. Все они
+      молчали: ничего не падало, продукт показывал числа. Просто другие. Поэтому
+      теперь отсутствие компонента, влияющего на число, — это ошибка, а не деградация.
+    </div>
+  </section>
+
+  <!-- 10 ────────────────────────────────────────────────────────── -->
+  <section class="slide">
+    <div class="slide-head">
+      <span class="slide-no">11</span>
+      <span class="slide-kicker">Бизнес · почему это выгодно Туту</span>
+      <span class="slide-time">6:10</span>
+    </div>
+
+    <h2>Отель, который не подошёл, — <em>это не только плохой отзыв.</em></h2>
+
+    <div class="spread">
+      <div class="stack">
+        <ul class="plain">
+          <li><b>Меньше возвратов и жалоб.</b> Мы предупреждаем о том, из-за чего человек напишет в поддержку, — до брони, а не после</li>
+          <li><b>Выше доверие к выдаче.</b> Сервис, который сам говорит «здесь вам будет шумно», покупают охотнее, чем тот, у которого всё 8.9</li>
+          <li><b>Дифференциация, которую не скопируют.</b> Механизм держится на полях, которых нет у конкурентов</li>
+          <li><b>Готово к агентам.</b> Когда бронировать начнёт ассистент, Туту нужен инструмент, отвечающий «кому подойдёт», а не «что дешевле»</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="card-label">Что мы сознательно НЕ сделали</span>
+        <ul class="plain">
+          <li>Не подмешали отзывы со сторонних сайтов — чужой контент и потеря защиты</li>
+          <li>Не генерировали интерьеры номеров — человек приедет в другую комнату</li>
+          <li>Не выдумали туры: в MCP их нет, и мы <b>говорим это прямо</b>, а собираем поездку из того, что есть</li>
+        </ul>
+        <p class="micro">Каждый отказ — это то, за что Туту потом отвечал бы репутацией.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 ────────────────────────────────────────────────────────── -->
+  <section class="slide">
+    <div class="slide-head">
+      <span class="slide-no">12</span>
+      <span class="slide-kicker">Дальше</span>
+      <span class="slide-time">6:40</span>
+    </div>
+
+    <h2>Мы измерили, чего не хватает,<br><em>и знаем сколько именно.</em></h2>
+
+    <div class="spread">
+      <div class="card">
+        <span class="card-label">Ближайший шаг — данные, а не код</span>
+        <div class="ledger">
+          <div class="ledger-row"><span>Тишина: есть / нужно отелей</span><span>34 / 86</span></div>
+          <div class="ledger-row"><span>Питание</span><span>35 / 87</span></div>
+          <div class="ledger-row"><span>Транспорт</span><span>27 / 94</span></div>
+        </div>
+        <p class="note">
+          На полном корпусе Туту это <b>один прогон</b>. Внутри компании доказательная
+          база расширяется с четырёх аспектов до девяти без единой новой строчки алгоритма.
+        </p>
+      </div>
+      <div class="stack">
+        <ul class="plain">
+          <li><b>Персональный рейтинг в выдаче Туту</b> — тот же расчёт, встроенный в карточку</li>
+          <li><b>Предупреждение до брони</b> — «в вашу дату здесь ремонт по соседству»</li>
+          <li><b>Оценка изменилась?</b> Дрейф качества уже детектируется — можно писать тем, кто уже забронировал</li>
+          <li><b>MCP наружу</b> — Туту становится источником не данных, а <b>суждений</b></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 ────────────────────────────────────────────────────────── -->
+  <section class="slide">
+    <div class="slide-head">
+      <span class="slide-no">13</span>
+      <span class="slide-kicker">Финал</span>
+      <span class="slide-time">7:10</span>
+    </div>
+
+    <h2 style="max-width:22ch">Мы не сделали рейтинг<br><em>точнее.</em></h2>
+
+    <p class="lede" style="font-size:clamp(18px,2vw,24px)">
+      Мы честно проверили и <b>не смогли доказать</b>, что наша общая оценка точнее
+      публичной. Зато доказали другое, и это важнее.
+    </p>
+
+    <div class="pull" style="max-width:44ch;font-size:clamp(22px,2.9vw,36px)">
+      Рейтинг говорит, <b>насколько</b> хорош отель.<br>
+      Он не говорит, <b>что</b> в нём пойдёт не так<br>именно у вас.<br><br>
+      Это мы и показываем — <br>и каждое число можно проверить сложением.
+    </div>
+
+    <div class="say">
+      <b>Последняя фраза</b>
+      Мы построили не ещё один рейтинг, а инструмент, который не боится сказать
+      «здесь вам будет плохо» — и показать, откуда он это знает.
+    </div>
+  </section>
+
+</main>
+
+<script>
+// Доверительные интервалы рисуются из данных, а не рисунком: шкала одна
+// для всех строк, поэтому длину усов и положение точки видно честно.
+// Значения — из taxonomy.VALIDATED и docs/15.
+const DATA = [
+  { name: "Расположение",     sub: "×7 к рейтингу", rho: -0.64, lo: -0.82, hi: -0.38, cls: "is-proven", tag: "proven" },
+  { name: "Чистота",          sub: "",              rho: -0.62, lo: -0.84, hi: -0.30, cls: "is-proven", tag: "proven" },
+  { name: "Комфорт номера",   sub: "",              rho: -0.48, lo: -0.70, hi: -0.18, cls: "is-proven", tag: "proven" },
+  { name: "Обслуживание",     sub: "",              rho: -0.48, lo: -0.71, hi: -0.15, cls: "is-proven", tag: "proven" },
+  { name: "Тишина",           sub: "отозвано",      rho: -0.30, lo: -0.59, hi:  0.05, cls: "is-dead",   tag: "dead"   },
+  { name: "Питание",          sub: "мало данных",   rho: -0.30, lo: -0.62, hi:  0.09, cls: "is-weak",   tag: "weak"   },
+  { name: "Рейтинг Туту",     sub: "на той же задаче", rho: -0.09, lo: -0.30, hi: 0.14, cls: "is-dead", tag: "dead" }
+];
+
+const MIN = -0.9, MAX = 0.2;            // общая шкала для всех строк
+const pct = v => ((v - MIN) / (MAX - MIN)) * 100;
+// Пунктир нуля должен стоять на нуле, а не у края шкалы.
+document.documentElement.style.setProperty("--zero", pct(0).toFixed(2) + "%");
+
+document.getElementById("ci").innerHTML = DATA.map(d => {
+  const left = pct(d.lo), right = pct(d.hi);
+  return `<div class="ci-row">
+    <div class="ci-name">${d.name}${d.sub ? `<small>${d.sub}</small>` : ""}</div>
+    <div class="ci-track ${d.cls}">
+      <span class="ci-bar" style="left:${left}%;width:${right - left}%"></span>
+      <span class="ci-dot" style="left:${pct(d.rho)}%"></span>
+    </div>
+    <div class="ci-val ${d.cls}">${d.rho.toFixed(2)}</div>
+  </div>`;
+}).join("") +
+  `<div class="ci-zero-cap">пунктир — ноль: правее него связи нет</div>`;
+
+// Полоса прочитанного
+const rail = document.getElementById("rail");
+const onScroll = () => {
+  const max = document.body.scrollHeight - window.innerHeight;
+  rail.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + "%";
+};
+addEventListener("scroll", onScroll, { passive: true });
+onScroll();
+
+// Стрелками — по слайдам: на защите листать надо не колесом
+const slides = [...document.querySelectorAll(".slide")];
+addEventListener("keydown", e => {
+  const forward = e.key === "ArrowRight" || e.key === "PageDown";
+  const back = e.key === "ArrowLeft" || e.key === "PageUp";
+  if (!forward && !back) return;
+  e.preventDefault();
+  const y = window.scrollY + 4;
+  let i = slides.findIndex(s => s.offsetTop > y);
+  if (forward) i = i === -1 ? slides.length - 1 : i;
+  else {
+    i = i === -1 ? slides.length - 1 : i - 1;
+    i = Math.max(0, i - 1);
+  }
+  slides[Math.min(Math.max(i, 0), slides.length - 1)]
+    .scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+});
+</script>
+
+</body>
+</html>
